@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificación de Hash - Terminal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ff0000;
+            font-family: 'Courier New', Consolas, monospace;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .story-container {
+            max-width: 900px;
+            margin: 0 auto 40px;
+            border: 2px solid #00ff00;
+            padding: 30px;
+            background: linear-gradient(135deg, #001a00 0%, #000000 100%);
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.4);
+            animation: storyAppear 1.5s ease-out;
+            position: relative;
+        }
+
+        @keyframes storyAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .story-header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #00ff00;
+            padding-bottom: 15px;
+        }
+
+        .story-title {
+            font-size: 1.8em;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            animation: titleGlow 2s infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% {
+                text-shadow: 0 0 10px #00ff00;
+            }
+            50% {
+                text-shadow: 0 0 20px #00ff00, 0 0 30px #00ff00;
+            }
+        }
+
+        .story-subtitle {
+            font-size: 1.2em;
+            color: #33ff33;
+            font-style: italic;
+        }
+
+        .story-body {
+            display: flex;
+            gap: 25px;
+            align-items: flex-start;
+        }
+
+        .story-image {
+            flex-shrink: 0;
+            width: 300px;
+        }
+
+        .story-image img {
+            width: 100%;
+            height: auto;
+            border: 3px solid #00ff00;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            animation: imagePulse 3s infinite;
+            position: sticky;
+            top: 20px;
+        }
+
+        @keyframes imagePulse {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(0, 255, 0, 0.8);
+            }
+        }
+
+        .story-content {
+            color: #00ff00;
+            line-height: 1.8;
+            font-size: 1em;
+            text-align: justify;
+            flex: 1;
+        }
+
+        @media (max-width: 768px) {
+            .story-body {
+                flex-direction: column;
+            }
+            
+            .story-image {
+                width: 100%;
+                max-width: 300px;
+                margin: 0 auto;
+            }
+            
+            .story-image img {
+                position: static;
+            }
+        }
+
+        .story-content p {
+            margin: 15px 0;
+            animation: textFadeIn 0.8s ease-out forwards;
+            opacity: 0;
+        }
+
+        .story-content p:nth-child(1) { animation-delay: 0.2s; }
+        .story-content p:nth-child(2) { animation-delay: 0.4s; }
+        .story-content p:nth-child(3) { animation-delay: 0.6s; }
+        .story-content p:nth-child(4) { animation-delay: 0.8s; }
+        .story-content p:nth-child(5) { animation-delay: 1s; }
+        .story-content p:nth-child(6) { animation-delay: 1.2s; }
+        .story-content p:nth-child(7) { animation-delay: 1.4s; }
+        .story-content p:nth-child(8) { animation-delay: 1.6s; }
+        .story-content p:nth-child(9) { animation-delay: 1.8s; }
+        .story-content p:nth-child(10) { animation-delay: 2s; }
+
+        @keyframes textFadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .story-quote {
+            color: #ffff00;
+            font-style: italic;
+            margin: 20px 0;
+            padding: 15px;
+            border-left: 4px solid #00ff00;
+            background-color: rgba(0, 255, 0, 0.05);
+            font-size: 1.1em;
+        }
+
+        .story-list {
+            color: #33ff33;
+            margin: 15px 0 15px 20px;
+            list-style: none;
+        }
+
+        .story-list li {
+            margin: 8px 0;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .story-list li::before {
+            content: '►';
+            position: absolute;
+            left: 0;
+            color: #00ff00;
+            animation: arrowBlink 1.5s infinite;
+        }
+
+        @keyframes arrowBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .story-warning {
+            text-align: center;
+            color: #ff0000;
+            font-size: 1.3em;
+            margin: 20px 0;
+            padding: 15px;
+            border: 2px solid #ff0000;
+            background-color: rgba(255, 0, 0, 0.1);
+            animation: warningPulse 2s infinite;
+        }
+
+        @keyframes warningPulse {
+            0%, 100% {
+                border-color: #ff0000;
+                box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+            }
+            50% {
+                border-color: #ff3333;
+                box-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+            }
+        }
+
+        .story-moral {
+            text-align: center;
+            color: #00ff00;
+            font-size: 1.1em;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(0, 255, 0, 0.05);
+            border: 1px solid #00ff00;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            border: 2px solid #ff0000;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+            animation: borderPulse 2s infinite;
+        }
+
+        @keyframes borderPulse {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(255, 0, 0, 0.6);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% {
+                text-shadow: 0 0 10px #ff0000;
+            }
+            95% {
+                text-shadow: 0 0 10px #ff0000, 2px 2px #e60000, -2px -2px #ff3333;
+            }
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 1em;
+            margin-bottom: 30px;
+            color: #e60000;
+            font-weight: normal;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background-color: #ff0000;
+            animation: blink 1s infinite;
+            margin-left: 5px;
+        }
+
+        @keyframes blink {
+            0%, 50% {
+                opacity: 1;
+            }
+            51%, 100% {
+                opacity: 0;
+            }
+        }
+
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            background-color: #000000;
+            color: #ff0000;
+            border: 2px solid #ff0000;
+            padding: 15px 30px;
+            font-family: 'Courier New', Consolas, monospace;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '> ';
+            position: absolute;
+            left: 10px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #ff0000;
+            color: #000000;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+            transform: translateX(5px);
+        }
+
+        button:hover::before {
+            opacity: 1;
+            left: 15px;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .hash-display {
+            background-color: #0a0a0a;
+            border: 2px solid #e60000;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            animation: slideIn 0.5s ease;
+            position: relative;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hash-display.active {
+            display: block;
+        }
+
+        .hash-display h3 {
+            color: #ff0000;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 1px solid #ff0000;
+            padding-bottom: 10px;
+        }
+
+        .hash-item {
+            margin: 10px 0;
+            line-height: 1.6;
+            animation: typeIn 0.5s ease;
+        }
+
+        @keyframes typeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .hash-label {
+            color: #ff3333;
+            font-weight: bold;
+            display: inline-block;
+            width: 80px;
+        }
+
+        .hash-value {
+            color: #e60000;
+            word-break: break-all;
+        }
+
+        .terminal-line {
+            color: #ff0000;
+            margin-bottom: 10px;
+            opacity: 0.7;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: 1px solid #ff0000;
+            color: #ff0000;
+            padding: 5px 10px;
+            font-size: 0.8em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background-color: #ff0000;
+            color: #000000;
+            transform: none;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #e60000;
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <!-- Historia del Pollito Negro -->
+    <div class="story-container">
+        <div class="story-header">
+            <div class="story-title">⚠️ LA HISTORIA DEL POLLITO NEGRO ⚠️</div>
+            <div class="story-subtitle">Capítulo 2: El Día Que No Revisó el Hash</div>
+        </div>
+
+        <div class="story-body">
+            <div class="story-content">
+            <p>El <strong>Pollito Negro</strong> era conocido en todo el corral por sus "habilidades" con Linux. Después de casi destruir un sistema completo con un simple <code>chmod</code>, se sintió un experto en ciberseguridad.</p>
+
+            <p>Un día recibió un archivo llamado: <span style="color: #ffff00;">"super_update_mega_pro_2025_final_definitivo.exe"</span>.</p>
+            
+            <p>El nombre era más sospechoso que un servidor sin firewall, pero el Pollito Negro dijo:</p>
+            
+            <div class="story-quote">—¿Qué podría salir mal?</div>
+
+            <p>No revisó el MD5.<br>
+            No revisó el SHA1.<br>
+            No revisó el SHA256.<br>
+            Simplemente abrió el archivo como si fuera un meme.</p>
+
+            <p><strong>En tres segundos:</strong></p>
+            <ul class="story-list">
+                <li>la pantalla parpadeó,</li>
+                <li>los iconos se movieron solos,</li>
+                <li>y el cursor escribió: "Hola, pollito".</li>
+            </ul>
+
+            <div class="story-warning">🚨 Era malware. Y del serio. 🚨</div>
+
+            <p>Para rematar, el fondo de pantalla fue reemplazado por la imagen de un pollo gigante señalándolo con burla.</p>
+
+            <p>El Pollito Negro solo dijo:</p>
+
+            <div class="story-quote">—No revisé el archivo… y ahora el archivo me revisa a mí.</div>
+
+            <p>Tuvo que reinstalar todo el sistema desde cero. Desde entonces verifica los hashes hasta de los archivos que él mismo crea.</p>
+
+            <div class="story-moral">
+                💡 <strong>MORALEJA:</strong> Siempre verifica los hashes. Tu sistema te lo agradecerá.
+            </div>
+        </div>
+
+        <div class="story-image">
+            <!-- Reemplaza 'pollito-negro.png' con el nombre de tu imagen -->
+            <img src="pollito.png" alt="Pollito Negro" onerror="this.style.display='none'">
+        </div>
+    </div>
+    </div>
+
+    <!-- Verificador de Hash -->
+    <div class="container">
+        <h1>Verificación de Hash de Aplicaciones<span class="cursor"></span></h1>
+        <h2>Haz clic en una aplicación para mostrar sus valores hash (MD5, SHA1 y SHA256)</h2>
+        
+        <div class="button-container">
+            <button onclick="showHash('putty')">PuTTY</button>
+            <button onclick="showHash('plink')">Plink</button>
+            <button onclick="showHash('virtualbox')">VirtualBox</button>
+        </div>
+
+        <div id="hash-display" class="hash-display">
+            <button class="close-btn" onclick="closeHash()">✕ CERRAR</button>
+            <div class="terminal-line">$ hash-verification --show</div>
+            <h3 id="app-name"></h3>
+            <div class="hash-item">
+                <span class="hash-label">MD5:</span>
+                <span class="hash-value" id="md5-value"></span>
+            </div>
+            <div class="hash-item">
+                <span class="hash-label">SHA1:</span>
+                <span class="hash-value" id="sha1-value"></span>
+            </div>
+            <div class="hash-item">
+                <span class="hash-label">SHA256:</span>
+                <span class="hash-value" id="sha256-value"></span>
+            </div>
+        </div>
+
+        <footer>
+            [SISTEMA DE VERIFICACIÓN HASH v1.0] - © 2025
+        </footer>
+    </div>
+
+    <script>
+        const hashData = {
+            putty: {
+                name: 'PuTTY',
+                md5: '36e31f610eef3223154e6e8fd074190f',
+                sha1: '1f2800382cd71163c10e5ce0a32b60297489fbb5',
+                sha256: '16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad'
+            },
+            plink: {
+                name: 'Plink',
+                md5: '269ce7b3a3fcdf735cd8a37c04abfdae',
+                sha1: '46ddfbbb5b4193279b9e024a5d013f5d825fcdf5',
+                sha256: '50479953865b30775056441b10fdcb984126ba4f98af4f64756902a807b453e7'
+            },
+            virtualbox: {
+                name: 'VirtualBox',
+                md5: '5277068968032af616e7e4cc86f1d3c2',
+                sha1: '6e3e2912d2131bb249f416088ee49088ab841580',
+                sha256: '8a2da26ca69c1ddfc50fb65ee4fa8f269e692302046df4e2f48948775ba6339a'
+            }
+        };
+
+        function showHash(app) {
+            const data = hashData[app];
+            const display = document.getElementById('hash-display');
+            
+            document.getElementById('app-name').textContent = data.name;
+            document.getElementById('md5-value').textContent = data.md5;
+            document.getElementById('sha1-value').textContent = data.sha1;
+            document.getElementById('sha256-value').textContent = data.sha256;
+            
+            display.classList.add('active');
+            
+            // Efecto de sonido simulado (opcional)
+            display.style.animation = 'none';
+            setTimeout(() => {
+                display.style.animation = 'slideIn 0.5s ease';
+            }, 10);
+        }
+
+        function closeHash() {
+            document.getElementById('hash-display').classList.remove('active');
+        }
+
+        // Easter egg: cerrar con tecla ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeHash();
+            }
+        });
+    </script>
+</body>
+</html>
